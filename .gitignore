@@ -1,3 +1,17 @@
+# Identifiants 
+.env 
+
+# Données sur S3 
+*.csv
+*.parquet
+*.xlsx
+
+#Fichiers techniques 
+__pycache__/
+.ipynb_checkpoints/
+core.*
+EOF
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
