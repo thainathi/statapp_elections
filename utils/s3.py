@@ -4,6 +4,7 @@ Accès au stockage S3 d'Onyxia
 
 import os 
 import pandas as pd 
+import geopandas as gpd
 import s3fs
 
 DOSSIER_S3 = "nathaliethai"
@@ -20,6 +21,11 @@ def ecrire_csv_s3(df, nom_fichier):
     """Enregistre un tableau dans le dossier du projet sur le S3."""
     with fs.open(f"{DOSSIER_S3}/{nom_fichier}", "w") as f:
         df.to_csv(f, index=False)
+
+def lire_geo_s3(nom_fichier):
+    """Lit un fichier géographique (geojson, shapefile zippé...) du S3 en GeoDataFrame."""
+    with fs.open(f"{DOSSIER_S3}/{nom_fichier}") as f:
+        return gpd.read_file(f)
 
 
 def lister_s3():
