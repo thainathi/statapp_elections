@@ -110,3 +110,23 @@ def carte_participation(carte_res_sec, ax=None):
     ax.set_axis_off()                                  # pas d'axes de coordonnées
     ax.set_title("Participation par bureau de vote, municipales 2026 à Paris", loc="left")
     return ax
+
+
+# DESSINER CARTE VOTE GRÉGOIRE 
+
+def carte_EG(carte_res_sec, ax=None): 
+    """ Dessine le vote pour EG par bureau de vote. 
+        carte_res_sec : le GeoDataFrame renvoyé par preparer_carte()
+        ax            : (facultatif) zone de graphique existante, pour placer la carte dans une figure"""
+    carte = carte_res_sec.copy()
+    carte["voix_EG"] = pd.to_numeric(carte["% Voix/inscrits 1"].str.replace(",", ".").str.replace("%", ""))
+    # enlever après  carte["voix pour EG"] 
+    if ax is None:
+         fig, ax = plt.subplots(figsize=(10, 8))
+    #  % Voix/inscrits 1 - liste 1 de EG 
+    carte.plot(column="voix_EG", cmap="Reds", legend=True, ax=ax, edgecolor="white", linewidth=0.2, legend_kwds={"label": "Voix pour EG (%)", "shrink": 0.6})
+    carte.dissolve("arrondissement").boundary.plot(ax=ax, color="#333333", linewidth=0.8)
+    ax.set_axis_off()                                  # pas d'axes de coordonnées
+    ax.set_title("Voix pour Émmanuel Grégoire (% des inscrits) par bureau de vote, municipales 2026 à Paris", loc="left")
+    return ax
+ 
