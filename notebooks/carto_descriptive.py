@@ -120,13 +120,44 @@ def carte_EG(carte_res_sec, ax=None):
         ax            : (facultatif) zone de graphique existante, pour placer la carte dans une figure"""
     carte = carte_res_sec.copy()
     carte["voix_EG"] = pd.to_numeric(carte["% Voix/inscrits 1"].str.replace(",", ".").str.replace("%", ""))
-    # enlever après  carte["voix pour EG"] 
     if ax is None:
          fig, ax = plt.subplots(figsize=(10, 8))
-    #  % Voix/inscrits 1 - liste 1 de EG 
     carte.plot(column="voix_EG", cmap="Reds", legend=True, ax=ax, edgecolor="white", linewidth=0.2, legend_kwds={"label": "Voix pour EG (%)", "shrink": 0.6})
     carte.dissolve("arrondissement").boundary.plot(ax=ax, color="#333333", linewidth=0.8)
     ax.set_axis_off()                                  # pas d'axes de coordonnées
     ax.set_title("Voix pour Émmanuel Grégoire (% des inscrits) par bureau de vote, municipales 2026 à Paris", loc="left")
     return ax
  
+# DESSINER CARTE VOTE CHIKOUROU 
+
+def carte_SC(carte_res_sec, ax=None):
+    """ Dessine le vote pour SC par bureau de vote. """
+    carte = carte_res_sec.copy()
+    carte["voix_SC"] = pd.to_numeric(carte["% Voix/inscrits 3"].str.replace(",",".").str.replace("%",""))
+    if ax is None: 
+        fig, ax = plt.subplots(figsize=(10, 8))
+    carte.plot(column="voix_SC", cmap="Purples", legend=True, ax=ax, edgecolor="white", linewidth=0.2, legend_kwds={"label": "Voix pour SC (%)", "shrink":0.6})
+    carte.dissolve("arrondissement"). boundary.plot(ax=ax, color="#333333", linewidth=0.8)
+    ax.set_axis_off()
+    ax.set_title ("Voix pour Sophia Chikirou (% des inscrits) par bureau de vote, municipales 2026 à Paris", loc="left")
+    return ax
+
+# DESSINER CARTE VOTE DATI 
+
+def carte_RD(carte_res_sec, ax=None):
+    """Dessine le vote pour RD par bureau de vote.
+    carte_res_sec : le GeoDataFrame renvoyé par preparer_carte()
+    ax            : (facultatif) zone de graphique existante, pour placer la carte dans une figure"""
+    carte = carte_res_sec.copy()
+    carte["voix_RD"] = pd.to_numeric(carte["% Voix/inscrits 2"].str.replace(",", ".").str.replace("%", ""))
+
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(10, 8))
+
+    carte.plot(column="voix_RD", cmap="PuBu", legend=True, ax=ax,
+               edgecolor="white", linewidth=0.2,
+               legend_kwds={"label": "Voix pour RD (% des inscrits)", "shrink": 0.6})
+    carte.dissolve("arrondissement").boundary.plot(ax=ax, color="#333333", linewidth=0.8)
+    ax.set_axis_off()
+    ax.set_title("Voix pour Rachida Dati (% des inscrits) par bureau de vote, municipales 2026 à Paris", loc="left")
+    return ax
