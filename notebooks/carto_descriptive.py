@@ -127,6 +127,18 @@ def carte_EG(carte_res_sec, ax=None):
     ax.set_axis_off()                                  # pas d'axes de coordonnées
     ax.set_title("Voix pour Émmanuel Grégoire (% des inscrits) par bureau de vote, municipales 2026 à Paris", loc="left")
     return ax
+
+def carte_EG_60(carte_res_sec, ax=None): 
+    """ Dessine le vote pour EG par bureau de vote, gradient 60% """
+    carte = carte_res_sec.copy()
+    carte["voix_EG"] = pd.to_numeric(carte["% Voix/inscrits 1"].str.replace(",", ".").str.replace("%", ""))
+    if ax is None:
+         fig, ax = plt.subplots(figsize=(10, 8))
+    carte.plot(column="voix_EG", cmap="Reds", vmin=0, vmax=60, legend=True, ax=ax, edgecolor="white", linewidth=0.2, legend_kwds={"label": "Voix pour EG (%)", "orientation" : "horizontal", "shrink": 0.6, "pad" :0.02})
+    carte.dissolve("arrondissement").boundary.plot(ax=ax, color="#333333", linewidth=0.8)
+    ax.set_axis_off()                                  # pas d'axes de coordonnées
+    ax.set_title("Voix pour Émmanuel Grégoire (% des inscrits)", loc="left")
+    return ax
  
 # DESSINER CARTE VOTE CHIKOUROU 
 
@@ -141,6 +153,20 @@ def carte_SC(carte_res_sec, ax=None):
     ax.set_axis_off()
     ax.set_title ("Voix pour Sophia Chikirou (% des inscrits) par bureau de vote, municipales 2026 à Paris", loc="left")
     return ax
+
+def carte_SC_60(carte_res_sec, ax=None):
+    """ Dessine le vote pour SC, mais avec un gradient de couleur sur 60 pour pv comparer entre candidats"""
+    carte = carte_res_sec.copy()
+    carte["voix_SC"] = pd.to_numeric(carte["% Voix/inscrits 3"].str.replace(",",".").str.replace("%",""))
+    if ax is None: 
+        fig, ax = plt.subplots(figsize=(10, 8))
+    carte.plot(column="voix_SC", cmap="Purples", vmin=0, vmax= 60, legend=True, ax=ax, edgecolor="white", linewidth=0.2,
+    legend_kwds={"label": "Voix pour SC (%)", "orientation":"horizontal", "shrink":0.6, "pad": 0.02 })
+    carte.dissolve("arrondissement"). boundary.plot(ax=ax, color="#333333", linewidth=0.8)
+    ax.set_axis_off()
+    ax.set_title ("Voix pour Sophia Chikirou (% des inscrits)", loc="left")
+    return ax
+
 
 # DESSINER CARTE VOTE DATI 
 
@@ -160,4 +186,20 @@ def carte_RD(carte_res_sec, ax=None):
     carte.dissolve("arrondissement").boundary.plot(ax=ax, color="#333333", linewidth=0.8)
     ax.set_axis_off()
     ax.set_title("Voix pour Rachida Dati (% des inscrits) par bureau de vote, municipales 2026 à Paris", loc="left")
+    return ax
+
+def carte_RD_60(carte_res_sec, ax=None):
+    """Dessine le vote pour RD par bureau de vote gradient sur 60 """
+    carte = carte_res_sec.copy()
+    carte["voix_RD"] = pd.to_numeric(carte["% Voix/inscrits 2"].str.replace(",", ".").str.replace("%", ""))
+
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(10, 8))
+
+    carte.plot(column="voix_RD", cmap="PuBu", vmin=0, vmax=60, legend=True, ax=ax,
+               edgecolor="white", linewidth=0.2,
+               legend_kwds={"label": "Voix pour RD (% des inscrits)", "orientation":"horizontal", "shrink": 0.6, "pad": 0.02})
+    carte.dissolve("arrondissement").boundary.plot(ax=ax, color="#333333", linewidth=0.8)
+    ax.set_axis_off()
+    ax.set_title("Voix pour Rachida Dati (% des inscrits)", loc="left")
     return ax
