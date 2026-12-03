@@ -279,3 +279,8 @@ def carte_gagnant_abs(carte_res_sec, ax=None):
     ax.set_title("En tête par bureau de vote, abstention comprise, municipales 2026 à Paris", loc="left")
     return ax
 
+
+
+
+
+
