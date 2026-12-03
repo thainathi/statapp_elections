@@ -2,6 +2,7 @@ import sys
 import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path 
+from matplotlib.patches import Patch
 
 
 RACINE = Path(__file__).resolve().parents[1]
@@ -203,3 +204,78 @@ def carte_RD_60(carte_res_sec, ax=None):
     ax.set_axis_off()
     ax.set_title("Voix pour Rachida Dati (% des inscrits)", loc="left")
     return ax
+
+
+
+### CARTES GAGNANT PAR BV 
+
+# 3 candidats
+# DESSINER CARTE DE LA LISTE ARRIVÉE EN TÊTE
+
+def carte_gagnant(carte_res_sec, ax=None):
+    """Dessine, pour chaque bureau de vote, la liste arrivée en tête entre EG, RD et SC."""
+    carte = carte_res_sec.copy()
+
+    # Les voix de chaque liste, converties en nombres
+    carte["EG"] = pd.to_numeric(carte["Voix 1"])
+    carte["RD"] = pd.to_numeric(carte["Voix 2"])
+    carte["SC"] = pd.to_numeric(carte["Voix 3"])
+
+    # Pour chaque bureau, le nom de la colonne qui a le plus de voix : "EG", "RD" ou "SC"
+    carte["gagnant"] = carte[["EG", "RD", "SC"]].idxmax(axis=1)
+
+    # Une couleur par liste, cohérente avec les autres cartes
+    couleurs = {"EG": "#d62728", "RD": "#1f4e9c", "SC": "#7b3294"}
+
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(10, 8))
+
+    carte.plot(color=carte["gagnant"].map(couleurs), ax=ax, edgecolor="white", linewidth=0.2)
+    carte.dissolve("arrondissement").boundary.plot(ax=ax, color="#333333", linewidth=0.8)
+
+    # Légende faite à la main : un carré de couleur par liste
+    legende = [Patch(color=couleurs["EG"], label="Emmanuel Grégoire"),
+               Patch(color=couleurs["RD"], label="Rachida Dati"),
+               Patch(color=couleurs["SC"], label="Sophia Chikirou")]
+    ax.legend(handles=legende, title="Liste en tête", loc="lower left")
+
+    ax.set_axis_off()
+    ax.set_title("Liste arrivée en tête par bureau de vote, municipales 2026 à Paris", loc="left")
+    return ax
+
+# avec abstentionnisme 
+
+# DESSINER CARTE DE LA LISTE EN TÊTE, ABSTENTION COMPRISE
+
+def carte_gagnant_abs(carte_res_sec, ax=None):
+    """Dessine, pour chaque bureau, qui arrive en tête entre EG, RD, SC et l'abstention (en % des inscrits)."""
+    carte = carte_res_sec.copy()
+
+    # Tout en % des inscrits : on enlève la virgule et le % puis on convertit en nombre
+    carte["EG"] = pd.to_numeric(carte["% Voix/inscrits 1"].str.replace(",", ".").str.replace("%", ""))
+    carte["RD"] = pd.to_numeric(carte["% Voix/inscrits 2"].str.replace(",", ".").str.replace("%", ""))
+    carte["SC"] = pd.to_numeric(carte["% Voix/inscrits 3"].str.replace(",", ".").str.replace("%", ""))
+    carte["ABS"] = pd.to_numeric(carte["% Abstentions"].str.replace(",", ".").str.replace("%", ""))
+
+    # Pour chaque bureau, la colonne la plus élevée : "EG", "RD", "SC" ou "ABS"
+    carte["gagnant"] = carte[["EG", "RD", "SC", "ABS"]].idxmax(axis=1)
+
+    # Une couleur par cas ; jaune si l'abstention dépasse tous les candidats
+    couleurs = {"EG": "#d62728", "RD": "#1f4e9c", "SC": "#7b3294", "ABS": "#f2c80f"}
+
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(10, 8))
+
+    carte.plot(color=carte["gagnant"].map(couleurs), ax=ax, edgecolor="white", linewidth=0.2)
+    carte.dissolve("arrondissement").boundary.plot(ax=ax, color="#333333", linewidth=0.8)
+
+    legende = [Patch(color=couleurs["EG"], label="Emmanuel Grégoire"),
+               Patch(color=couleurs["RD"], label="Rachida Dati"),
+               Patch(color=couleurs["SC"], label="Sophia Chikirou"),
+               Patch(color=couleurs["ABS"], label="Abstention")]
+    ax.legend(handles=legende, title="En tête", loc="lower left")
+
+    ax.set_axis_off()
+    ax.set_title("En tête par bureau de vote, abstention comprise, municipales 2026 à Paris", loc="left")
+    return ax
+
