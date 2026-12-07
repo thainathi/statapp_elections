@@ -59,13 +59,30 @@ def carte_menages_pauvres(filo_paris, carte_res_sec, ax=None):
 
     filo_paris.plot(column="part_pauv", cmap="YlOrRd", legend=True, ax=ax,
                     scheme="UserDefined", classification_kwds={"bins":[5, 10, 15, 20, 25, 30, 40, 50]},
-                    legend_kwds={"label": "Part de ménages pauvres", "shrink": 0.6})
+                    legend_kwds={"title": "Ménages pauvres (%)", "loc": "lower left", "fmt": "{:.0f}"})
     carte_res_sec.dissolve("arrondissement").boundary.plot(ax=ax, color="#333333", linewidth=0.8)
     ax.set_axis_off()
     ax.set_title("Part de ménages pauvres par carreau de 200 m, Paris (Filosofi 2019)", loc="left")
     return ax
 
-# vmin=0, vmax= 60
+# une fonction générique pour cartes
+def carte_filo(filo_paris, carte_res_sec, colonne, bornes, titre, legende, cmap="YlOrRd", fmt="{:.0f}", ax=None):
+    """Dessine une variable Filosofi par carreau de 200 m, en classes.
+    colonne : nom de la colonne à cartographier (ex. "part_soc")
+    bornes  : limites des classes (ex. [10, 20, 30])
+    titre   : titre de la carte ; legende : titre de la légende
+    cmap    : palette de couleurs ; fmt : format des nombres dans la légende"""
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(10, 8))
+
+    filo_paris.plot(column=colonne, cmap=cmap, legend=True, ax=ax,
+                    scheme="UserDefined", classification_kwds={"bins": bornes},
+                    edgecolor="none",
+                    legend_kwds={"title": legende, "loc": "lower left", "fmt": fmt})
+    carte_res_sec.dissolve("arrondissement").boundary.plot(ax=ax, color="#333333", linewidth=0.8)
+    ax.set_axis_off()
+    ax.set_title(titre, loc="left")
+    return ax
 
 
 
