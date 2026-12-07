@@ -8,6 +8,7 @@ from matplotlib.patches import Patch
 from shapely.geometry import box 
 
 
+
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE))
 
@@ -56,13 +57,15 @@ def carte_menages_pauvres(filo_paris, carte_res_sec, ax=None):
     if ax is None:
         fig, ax = plt.subplots(figsize=(10, 8))
 
-    filo_paris.plot(column="part_pauv", cmap="Oranges", legend=True, ax=ax,
+    filo_paris.plot(column="part_pauv", cmap="YlOrRd", legend=True, ax=ax,
+                    scheme="UserDefined", classification_kwds={"bins":[5, 10, 15, 20, 25, 30, 40, 50]},
                     legend_kwds={"label": "Part de ménages pauvres", "shrink": 0.6})
     carte_res_sec.dissolve("arrondissement").boundary.plot(ax=ax, color="#333333", linewidth=0.8)
     ax.set_axis_off()
     ax.set_title("Part de ménages pauvres par carreau de 200 m, Paris (Filosofi 2019)", loc="left")
     return ax
 
+# vmin=0, vmax= 60
 
 
 
